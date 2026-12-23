@@ -52,6 +52,7 @@ const desglosarPeso = valor => {
 const formatearPesoHistorial = valor => {
     const texto = String(valor ?? '').trim();
     if (!texto) return '';
+    if (/^peso\s+1$/i.test(texto)) return 'Peso 1';
     const peso = desglosarPeso(texto);
     return peso
         ? `${escaparHtml(String(Number(peso.cantidad)))} ${peso.unidad}`
@@ -94,11 +95,19 @@ window.formatearBultosPorDestino = formatearBultosPorDestino;
 window.formatearPesoPorDestino = formatearPesoPorDestino;
 
 const cargarPesoEnFormulario = (inputId, unidadId, valor) => {
-    const peso = desglosarPeso(valor);
+    const texto = String(valor ?? '').trim();
+    const esPesoUno = /^peso\s+1$/i.test(texto);
+    const peso = esPesoUno ? null : desglosarPeso(texto);
     const entrada = document.getElementById(inputId);
     const unidad = document.getElementById(unidadId);
-    if (entrada) entrada.value = peso?.cantidad || '';
-    if (unidad) unidad.value = peso?.unidad || 'kg';
+    if (entrada) {
+        entrada.value = esPesoUno ? (entrada.type === 'text' ? 'Peso 1' : '1') : peso?.cantidad || '';
+        if (esPesoUno) entrada.dataset.pesoUno = 'true';
+        else delete entrada.dataset.pesoUno;
+        const botonPesoUno = entrada.closest('.form-group')?.querySelector('.peso-uno-option');
+        if (botonPesoUno) botonPesoUno.setAttribute('aria-pressed', String(esPesoUno));
+    }
+    if (unidad) unidad.value = esPesoUno ? 'kg' : peso?.unidad || 'kg';
 };
 
 const convertirPesoAKg = valor => {
@@ -136,11 +145,13 @@ window.formatearPesoHistorial = formatearPesoHistorial;
 
 const obtenerPesoRegistrado = (inputId, unidadId) => {
     const entrada = document.getElementById(inputId);
+    if (entrada?.dataset.pesoUno === 'true') return { valido: true, valor: 'Peso 1' };
     const valorIngresado = entrada?.value?.trim() || '';
     if (!valorIngresado) return { valido: true, valor: null };
 
+    const formatoPesoValido = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(valorIngresado);
     const peso = Number(valorIngresado);
-    if (!Number.isFinite(peso) || peso < 0) {
+    if (!formatoPesoValido || !Number.isFinite(peso) || peso < 0) {
         Utils.mostrarNotificacion('Ingrese un peso válido mayor o igual a cero', 'error');
         entrada?.focus();
         return { valido: false, valor: null };
@@ -4069,6 +4080,11 @@ const UsuarioHandlers = {
                 throw new Error('La fecha no puede ser anterior a hoy');
             }
 
+            const motivoFechaNoLaborable = InputConfig.obtenerMotivoFechaNoLaborable(fechaDateInput);
+            if (motivoFechaNoLaborable) {
+                throw new Error(motivoFechaNoLaborable.titulo);
+            }
+
             const datosProveedor = {
                 nombreEmpresa: document.getElementById('nombreEmpresa')?.value?.trim(),
                 nit: placaInput,
@@ -4571,8 +4587,7 @@ const AdminHandlers = {
         document.getElementById('transportistaFacturaSIE').value = '';
         document.getElementById('transportistaFacturaSI3').value = '';
         document.getElementById('transportistaBultos').value = '';
-        document.getElementById('transportistaPeso').value = '';
-        document.getElementById('transportistaPesoUnidad').value = 'kg';
+        cargarPesoEnFormulario('transportistaPeso', 'transportistaPesoUnidad', '');
         cargarCargaPorDestino('transportista');
         document.getElementById('transportistaResponsable').value = '';
         document.getElementById('transportistaTipoVehiculo').value = '';
@@ -4702,16 +4717,13 @@ const AdminHandlers = {
                      'transportistaFacturaSIE',
                      'transportistaFacturaSI3',
                      'transportistaBultos', 
-                     'transportistaPeso',
-                     'transportistaPesoUnidad',
                      'transportistaResponsable',
                      'transportistaNombreProveedor', 'transportistaDestino', 'transportistaTipoVehiculo'];
         ids.forEach(id => {
             const el = document.getElementById(id);
             if (el) el.value = '';
         });
-        const pesoUnidadSelect = document.getElementById('transportistaPesoUnidad');
-        if (pesoUnidadSelect) pesoUnidadSelect.value = 'kg';
+        cargarPesoEnFormulario('transportistaPeso', 'transportistaPesoUnidad', '');
         const destinoSelect = document.getElementById('transportistaDestino');
         if (destinoSelect) destinoSelect.value = '';
         cargarCargaPorDestino('transportista');
@@ -5559,7 +5571,13 @@ const proveedorData = {
 
         const limpiar = (id, val = '') => {
             const el = document.getElementById(id);
-            if (el) el.value = val;
+            if (el) {
+                el.value = val;
+                if (el.matches('input[id*="Peso"]')) {
+                    delete el.dataset.pesoUno;
+                    el.closest('.form-group')?.querySelector('.peso-uno-option')?.setAttribute('aria-pressed', 'false');
+                }
+            }
         };
         limpiar('sinTurnoProveedor');
         limpiar('sinTurnoPlaca');
@@ -5567,8 +5585,7 @@ const proveedorData = {
         limpiar('sinTurnoFacturaSIE');
         limpiar('sinTurnoFacturaSI3');
         limpiar('sinTurnoBultos');
-        limpiar('sinTurnoPeso');
-        limpiar('sinTurnoPesoUnidad', 'kg');
+        cargarPesoEnFormulario('sinTurnoPeso', 'sinTurnoPesoUnidad', '');
         cargarCargaPorDestino('sinTurno');
         limpiar('sinTurnoResponsable');
         limpiar('sinTurnoDestino');
@@ -6113,6 +6130,113 @@ const AdminAccess = {
 // ============================================
 
 const InputConfig = {
+    configurarPesoUno() {
+        document.querySelectorAll('input[id*="Peso"]').forEach(input => {
+            const grupo = input.closest('.form-group');
+            const unidad = document.getElementById(`${input.id}Unidad`);
+            if (!grupo || !unidad) {
+                console.error(`No se pudo configurar la opción Peso 1 para ${input.id}`);
+                return;
+            }
+
+            const boton = document.createElement('button');
+            boton.type = 'button';
+            boton.className = 'peso-uno-option';
+            boton.textContent = 'Peso 1';
+            boton.setAttribute('aria-label', `Aplicar opción Peso 1 a ${input.id}`);
+            boton.setAttribute('aria-pressed', String(input.dataset.pesoUno === 'true'));
+            const quitarSeleccionPesoUno = () => {
+                const valorPesoUno = input.type === 'text' ? 'Peso 1' : '1';
+                if (input.dataset.pesoUno === 'true' && (input.value !== valorPesoUno || unidad.value !== 'kg')) {
+                    delete input.dataset.pesoUno;
+                    boton.setAttribute('aria-pressed', 'false');
+                }
+            };
+            input.addEventListener('input', quitarSeleccionPesoUno);
+            unidad.addEventListener('change', quitarSeleccionPesoUno);
+            boton.addEventListener('click', () => {
+                input.value = input.type === 'text' ? 'Peso 1' : '1';
+                unidad.value = 'kg';
+                input.dataset.pesoUno = 'true';
+                boton.setAttribute('aria-pressed', 'true');
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+                unidad.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+            grupo.append(boton);
+        });
+    },
+
+    /**
+     * Calcula festivos de Colombia, incluyendo los trasladados a lunes.
+     * Se usa también antes de enviar la solicitud para validar en el servidor del navegador.
+     */
+    obtenerFestivosColombia(year) {
+        const fechaUtc = (y, m, d) => new Date(Date.UTC(y, m - 1, d));
+        const formato = fecha => fecha.toISOString().split('T')[0];
+        const sumarDias = (fecha, dias) => new Date(fecha.getTime() + dias * 86400000);
+        const siguienteLunes = fecha => {
+            const diaSemana = fecha.getUTCDay();
+            const diasHastaLunes = diaSemana === 1 ? 0 : (8 - diaSemana) % 7;
+            return sumarDias(fecha, diasHastaLunes);
+        };
+
+        // Algoritmo de Pascua (Meeus/Jones/Butcher)
+        const a = year % 19;
+        const b = Math.floor(year / 100);
+        const c = year % 100;
+        const d = Math.floor(b / 4);
+        const e = b % 4;
+        const f = Math.floor((b + 8) / 25);
+        const g = Math.floor((b - f + 1) / 3);
+        const h = (19 * a + b - d - g + 15) % 30;
+        const i = Math.floor(c / 4);
+        const k = c % 4;
+        const l = (32 + 2 * e + 2 * i - h - k) % 7;
+        const m = Math.floor((a + 11 * h + 22 * l) / 451);
+        const mes = Math.floor((h + l - 7 * m + 114) / 31);
+        const dia = ((h + l - 7 * m + 114) % 31) + 1;
+        const pascua = fechaUtc(year, mes, dia);
+
+        const festivos = new Map();
+        const agregar = (fecha, nombre) => festivos.set(formato(fecha), nombre);
+
+        agregar(fechaUtc(year, 1, 1), 'Año Nuevo');
+        agregar(siguienteLunes(fechaUtc(year, 1, 6)), 'Día de los Reyes Magos');
+        agregar(siguienteLunes(fechaUtc(year, 3, 19)), 'Día de San José');
+        agregar(sumarDias(pascua, -3), 'Jueves Santo');
+        agregar(sumarDias(pascua, -2), 'Viernes Santo');
+        agregar(fechaUtc(year, 5, 1), 'Día del Trabajo');
+        agregar(siguienteLunes(sumarDias(pascua, 39)), 'Ascensión del Señor');
+        agregar(siguienteLunes(sumarDias(pascua, 60)), 'Corpus Christi');
+        agregar(siguienteLunes(sumarDias(pascua, 68)), 'Sagrado Corazón');
+        agregar(fechaUtc(year, 7, 20), 'Día de la Independencia');
+        agregar(fechaUtc(year, 8, 7), 'Batalla de Boyacá');
+        agregar(siguienteLunes(fechaUtc(year, 8, 15)), 'Asunción de la Virgen');
+        agregar(siguienteLunes(fechaUtc(year, 10, 12)), 'Día de la Raza');
+        agregar(siguienteLunes(fechaUtc(year, 11, 1)), 'Día de Todos los Santos');
+        agregar(siguienteLunes(fechaUtc(year, 11, 11)), 'Independencia de Cartagena');
+        agregar(fechaUtc(year, 12, 8), 'Inmaculada Concepción');
+        agregar(fechaUtc(year, 12, 25), 'Navidad');
+
+        return festivos;
+    },
+
+    obtenerMotivoFechaNoLaborable(fechaTexto) {
+        if (!fechaTexto) return null;
+        const [year, month, day] = fechaTexto.split('-').map(Number);
+        if (!year || !month || !day) return null;
+
+        const fecha = new Date(year, month - 1, day);
+        const diaSemana = fecha.getDay();
+        if (diaSemana === 6) return { tipo: 'sabado', titulo: 'Sábado no disponible', descripcion: 'Las citas no se atienden los sábados.' };
+        if (diaSemana === 0) return { tipo: 'domingo', titulo: 'Domingo no disponible', descripcion: 'Las citas no se atienden los domingos.' };
+
+        const festivo = this.obtenerFestivosColombia(year).get(fechaTexto);
+        if (festivo) return { tipo: 'festivo', titulo: `${festivo} — día festivo`, descripcion: 'Los días festivos no están disponibles para citas.' };
+        return null;
+    },
+
     configurarMaterialesSap() {
         const lista = document.getElementById('materialesSapLista');
         const botonAgregar = document.getElementById('btnAgregarMaterialSap');
@@ -6437,6 +6561,31 @@ const InputConfig = {
             if (hint) hint.textContent = 'Seleccione una fecha para ver horarios (08:00 AM – 05:00 PM)';
             return;
         }
+
+        const motivoNoLaborable = this.obtenerMotivoFechaNoLaborable(fechaSeleccionada);
+        if (motivoNoLaborable) {
+            if (slotInput) slotInput.value = '';
+            fechaDateInput?.setAttribute('aria-invalid', 'true');
+            fechaDateInput?.classList.add('fecha-no-disponible');
+            const iconoNoDisponible = motivoNoLaborable.tipo === 'festivo'
+                ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.4 4.8 5.3.8-3.8 3.7.9 5.2-4.8-2.5-4.8 2.5.9-5.2-3.8-3.7 5.3-.8L12 2.8z"/></svg>`
+                : motivoNoLaborable.tipo === 'domingo'
+                    ? `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/></svg>`
+                    : `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18"/><path d="M8 15h8"/></svg>`;
+            contenedor.innerHTML = `
+                <div class="fecha-no-disponible-card ${motivoNoLaborable.tipo}" role="alert">
+                    <span class="fecha-no-disponible-icon" aria-hidden="true">${iconoNoDisponible}</span>
+                    <div>
+                        <strong>${motivoNoLaborable.titulo}</strong>
+                        <span>${motivoNoLaborable.descripcion}</span>
+                    </div>
+                </div>`;
+            if (hint) hint.textContent = 'Seleccione una fecha disponible para ver los horarios.';
+            return;
+        }
+
+        fechaDateInput?.removeAttribute('aria-invalid');
+        fechaDateInput?.classList.remove('fecha-no-disponible');
 
         // Obtener disponibilidad desde Supabase
         let disponibilidad = { pasados: [], reservados: [], fueraHorario: [] };
@@ -6903,8 +7052,259 @@ const ModoEspera = {
 // INICIALIZACIÓN CON RECARGA AUTO
 // ============================================
 
+const aplicarTemaNavideno = () => {
+    if (!document.querySelector('.admin-grid, .home-content, .user-content')) return;
+
+    const hoy = new Date();
+    const esTemporadaNavidena = hoy.getMonth() === 11 || (hoy.getMonth() === 0 && hoy.getDate() <= 6);
+    document.body.classList.toggle('season-christmas', esTemporadaNavidena);
+    document.querySelectorAll('.dispatch-season-badge').forEach(badge => {
+        badge.hidden = !esTemporadaNavidena;
+    });
+
+    if (!esTemporadaNavidena) {
+        document.querySelectorAll('.seasonal-logo-wrap').forEach(wrapper => {
+            const logo = wrapper.querySelector('.logo');
+            if (logo) wrapper.replaceWith(logo);
+            else wrapper.remove();
+        });
+        document.querySelectorAll('[data-seasonal-decoration="true"]').forEach(decoracion => decoracion.remove());
+        return;
+    }
+
+    document.querySelectorAll('.container > header').forEach(header => {
+        if (header.querySelector('.dispatch-christmas-garland')) return;
+        const guirnalda = document.createElement('div');
+        guirnalda.className = 'dispatch-christmas-garland';
+        guirnalda.setAttribute('aria-hidden', 'true');
+        guirnalda.dataset.seasonalDecoration = 'true';
+        header.prepend(guirnalda);
+    });
+
+    document.querySelectorAll('.container > header .logo').forEach(logo => {
+        let wrapper = logo.parentElement;
+        if (!wrapper.classList.contains('seasonal-logo-wrap')) {
+            wrapper = document.createElement('span');
+            wrapper.className = 'seasonal-logo-wrap';
+            logo.before(wrapper);
+            wrapper.append(logo);
+        }
+
+        if (!wrapper.querySelector('.christmas-logo-hat')) {
+            const gorro = document.createElement('span');
+            gorro.className = 'christmas-logo-hat';
+            gorro.setAttribute('aria-hidden', 'true');
+            gorro.innerHTML = `
+                <svg viewBox="0 0 72 56" focusable="false">
+                    <defs>
+                        <linearGradient id="santa-hat-red" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#e95b56"/>
+                            <stop offset="1" stop-color="#a92332"/>
+                        </linearGradient>
+                        <linearGradient id="santa-hat-fur" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#fffef7"/>
+                            <stop offset="1" stop-color="#e8e1cf"/>
+                        </linearGradient>
+                        <radialGradient id="santa-hat-pom" cx=".35" cy=".28" r=".75">
+                            <stop offset="0" stop-color="#fff"/>
+                            <stop offset="1" stop-color="#e5dece"/>
+                        </radialGradient>
+                    </defs>
+                    <path d="M9 40C18 22 31 10 49 4c-4 12 2 24 16 31l4 6c-20-5-39-3-58 5z"
+                        fill="url(#santa-hat-red)" stroke="#812633" stroke-width="1.5" stroke-linejoin="round"/>
+                    <path d="M48 7c-5 9-1 19 10 27" fill="none" stroke="#f58a78" stroke-width="2.4" stroke-linecap="round" opacity=".88"/>
+                    <path d="M12 40c18-6 38-7 56-1l-2 10c-18-5-36-3-54 4z"
+                        fill="url(#santa-hat-fur)" stroke="#d3c9b2" stroke-width="1.5" stroke-linejoin="round"/>
+                    <path d="M14 43c4 1 4 4 8 4s4-3 8-4 4 3 8 3 4-4 8-4 4 3 8 3 4-3 9-3"
+                        fill="none" stroke="#fffdf5" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>
+                    <circle cx="49" cy="6" r="8" fill="url(#santa-hat-pom)" stroke="#d3c9b2" stroke-width="1.5"/>
+                    <path d="M45 7q3-5 7-2" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>
+                    <path d="m25 39 2-2m10 1 2-2m10 2 2-2m8 3 2-2" stroke="#d6cbb5" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>`;
+            wrapper.append(gorro);
+        }
+    });
+
+    const agregarMensajeProveedor = (contenedor, clase, titulo, texto) => {
+        const banner = contenedor && contenedor.querySelector('.welcome-banner');
+        if (!banner || contenedor.querySelector('.christmas-supplier-message')) return;
+
+        const mensaje = document.createElement('aside');
+        mensaje.className = `christmas-supplier-message ${clase}`;
+        mensaje.dataset.seasonalDecoration = 'true';
+        mensaje.setAttribute('aria-label', 'Mensaje navideño para nuestros proveedores');
+        mensaje.innerHTML = `
+            <span class="christmas-supplier-message-icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32" fill="none">
+                    <path d="M15.8 25.8C9.7 22.9 5.3 17.4 4.7 10.1c5.8.2 9.5 2.8 11.1 7.8 1.5-5 5.2-7.6 11.1-7.8-.6 7.3-5.1 12.8-11.1 15.7Z" fill="#4a8b55"/>
+                    <path d="M15.8 26c2.8-6.1 7.1-10.4 12.4-12.8M16 25.8C13.1 20 9.1 16.3 4.8 14.4" stroke="#f4e3a8" stroke-width="1.5" stroke-linecap="round"/>
+                    <circle cx="10.1" cy="9.3" r="3" fill="#c63f48" stroke="#f7e7bd" stroke-width="1"/>
+                    <circle cx="21.9" cy="9.3" r="3" fill="#c63f48" stroke="#f7e7bd" stroke-width="1"/>
+                    <circle cx="16" cy="5.6" r="3.1" fill="#d84b50" stroke="#f7e7bd" stroke-width="1"/>
+                    <path d="M16 2.5V.8m-7.7 6.4-1.6-.7m16.9.7 1.6-.7" stroke="#e7c46a" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+            </span>
+            <span class="christmas-supplier-message-copy">
+                <strong>${titulo}</strong>
+                <span>${texto}</span>
+            </span>`;
+        banner.after(mensaje);
+    };
+
+    agregarMensajeProveedor(
+        document.querySelector('.home-content'),
+        'christmas-supplier-message-home',
+        '¡Felices fiestas, proveedores y aliados!',
+        'Gracias por acompañarnos y ser parte de nuestro crecimiento. Les deseamos una Navidad llena de alegría y un nuevo año de grandes logros.'
+    );
+    agregarMensajeProveedor(
+        document.querySelector('.user-content'),
+        'christmas-supplier-message-user',
+        'Un saludo especial para nuestros proveedores',
+        'Gracias por su confianza y compromiso con SI-3. Que estas fiestas traigan bienestar a sus familias y prosperidad para el año que comienza.'
+    );
+
+    if (!document.querySelector('.christmas-decoration-layer')) {
+        const decoraciones = document.createElement('div');
+        decoraciones.className = 'christmas-decoration-layer';
+        decoraciones.dataset.seasonalDecoration = 'true';
+        decoraciones.setAttribute('aria-hidden', 'true');
+        decoraciones.innerHTML = `
+            <svg class="christmas-decoration christmas-decoration-tree" viewBox="0 0 120 150">
+                <defs>
+                    <linearGradient id="tree-pine" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#39885d"/><stop offset="1" stop-color="#124733"/>
+                    </linearGradient>
+                    <linearGradient id="tree-star" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#fff1a8"/><stop offset="1" stop-color="#c49332"/>
+                    </linearGradient>
+                </defs>
+                <path d="M60 8 65 20l13 1-10 9 3 13-11-7-11 7 3-13-10-9 13-1z" fill="url(#tree-star)" stroke="#fff0b0" stroke-width="1.5"/>
+                <path d="M60 25 43 48h10L34 70h11L25 96h24L39 121h42L71 96h24L75 70h11L67 48h10z" fill="url(#tree-pine)" stroke="#e7c46a" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M60 121h14v20H46v-20" fill="#71432b" stroke="#e7c46a" stroke-width="1.5"/>
+                <path d="M48 53c13 10 19 10 29 4M39 76c15 12 28 12 43 4M31 101c16 10 35 11 58 2" fill="none" stroke="#e7c46a" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M53 39h-5l4-6m20 5 4 6h-5M43 63l-5-2 3-5m37 3 5 3-5 3" fill="none" stroke="#f5f0d9" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+                <circle cx="53" cy="48" r="4.3" fill="#d84d4d" stroke="#ffd99a" stroke-width="1.2"/>
+                <circle cx="69" cy="60" r="4" fill="#f0c75d" stroke="#fff0bd" stroke-width="1.2"/>
+                <circle cx="45" cy="77" r="4" fill="#d84d4d" stroke="#ffd99a" stroke-width="1.2"/>
+                <circle cx="73" cy="81" r="4.3" fill="#f0c75d" stroke="#fff0bd" stroke-width="1.2"/>
+                <circle cx="57" cy="97" r="4.2" fill="#d84d4d" stroke="#ffd99a" stroke-width="1.2"/>
+                <circle cx="82" cy="101" r="3.5" fill="#f0c75d" stroke="#fff0bd" stroke-width="1.2"/>
+                <circle cx="37" cy="99" r="3.5" fill="#f0c75d" stroke="#fff0bd" stroke-width="1.2"/>
+                <path d="M15 140q18-8 34 0m23 0q16-7 32 0" fill="none" stroke="#f7f0dd" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+            </svg>
+            <svg class="christmas-decoration christmas-decoration-snowman" viewBox="0 0 120 150">
+                <defs>
+                    <radialGradient id="snow-pearl" cx="35%" cy="28%" r="75%">
+                        <stop offset="0" stop-color="#fffef8"/><stop offset=".72" stop-color="#eee9dc"/><stop offset="1" stop-color="#c9c7bc"/>
+                    </radialGradient>
+                    <linearGradient id="snow-scarf" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#d34c51"/><stop offset="1" stop-color="#8f2638"/>
+                    </linearGradient>
+                </defs>
+                <path d="M24 144q34-13 72 0" fill="none" stroke="#f7f0dd" stroke-width="4" stroke-linecap="round"/>
+                <path d="m26 72-15-9m15 9-12 8m80-8 15-9m-15 9 12 8" fill="none" stroke="#744b31" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="60" cy="101" r="34" fill="url(#snow-pearl)" stroke="#d1c6a9" stroke-width="2"/>
+                <circle cx="60" cy="51" r="25" fill="url(#snow-pearl)" stroke="#d1c6a9" stroke-width="2"/>
+                <path d="M37 39h46l-5-22H42z" fill="#183f30" stroke="#d5b75f" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M38 35h43v8H38z" fill="url(#snow-scarf)" stroke="#f4d786" stroke-width="1.5"/>
+                <path d="M36 72q23 11 48 0l-3 12q-22 10-43 0z" fill="url(#snow-scarf)" stroke="#8f2638" stroke-width="1"/>
+                <path d="m73 80 7 2-4 24-9-2z" fill="#b53243" stroke="#f4d786" stroke-width="1.2"/>
+                <circle cx="51" cy="49" r="2.7" fill="#403a32"/><circle cx="68" cy="49" r="2.7" fill="#403a32"/>
+                <path d="m59 54 14 5-14 5z" fill="#df8741"/>
+                <path d="M52 62q8 6 16 0" fill="none" stroke="#9c5646" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="60" cy="98" r="3" fill="#7b4638"/><circle cx="60" cy="110" r="3" fill="#7b4638"/>
+                <path d="m42 87 4 2m28-2-4 2" stroke="#f7f0dd" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="90" cy="35" r="3" fill="#f1d77d"/><path d="M90 27v-4m0 24v-4m-8-8h-4m24 0h-4m-14-6-3-3m18 18-3-3m0-12 3-3m-18 18 3-3" stroke="#f1d77d" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+            <svg class="christmas-decoration christmas-decoration-reindeer" viewBox="0 0 140 130">
+                <defs>
+                    <linearGradient id="reindeer-coat" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#bd8051"/><stop offset="1" stop-color="#70432e"/>
+                    </linearGradient>
+                    <radialGradient id="reindeer-nose">
+                        <stop offset="0" stop-color="#ff8980"/><stop offset="1" stop-color="#b92336"/>
+                    </radialGradient>
+                </defs>
+                <path d="M46 51 35 32 20 24 30 37 15 38 34 46m23 3L52 28 59 11 61 29 75 13 69 34" fill="none" stroke="#d8b15c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M94 51 105 32 120 24 110 37 125 38 106 46m-23 3 5-21-7-17-2 18-14-16 6 21" fill="none" stroke="#d8b15c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="m42 48-15-7-4 7 18 12m61-12 15-7 4 7-18 12" fill="url(#reindeer-coat)" stroke="#e3c77d" stroke-width="1.5"/>
+                <path d="M43 43q27-20 54 0l12 29q-7 32-39 39Q38 104 31 72z" fill="url(#reindeer-coat)" stroke="#e3c77d" stroke-width="2"/>
+                <path d="M43 82q27-13 54 0-5 20-27 21-22-1-27-21z" fill="#e9d4b0" stroke="#d3b47a" stroke-width="1.5"/>
+                <ellipse cx="70" cy="88" rx="11" ry="8" fill="#f5e5ca"/>
+                <circle cx="52" cy="66" r="4" fill="#332820"/><circle cx="88" cy="66" r="4" fill="#332820"/>
+                <circle cx="51" cy="65" r="1.2" fill="#fff8e4"/><circle cx="87" cy="65" r="1.2" fill="#fff8e4"/>
+                <circle cx="70" cy="85" r="9" fill="url(#reindeer-nose)" stroke="#f4c7a6" stroke-width="1.5"/>
+                <path d="M58 99q12 7 24 0" fill="none" stroke="#784837" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M42 110q28 12 56 0l-5 8q-22 9-47 0z" fill="#ad303f" stroke="#efcf77" stroke-width="1.5"/>
+                <path d="m60 113-2 6m12-5v7m12-8 2 6" stroke="#f6df9c" stroke-width="1.5"/>
+            </svg>
+            <svg class="christmas-decoration christmas-decoration-candy-cane" viewBox="0 0 100 130">
+                <defs>
+                    <linearGradient id="candy-gloss" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0" stop-color="#b62b3e"/><stop offset=".5" stop-color="#e65358"/><stop offset="1" stop-color="#a91f32"/>
+                    </linearGradient>
+                </defs>
+                <path d="M31 119V43a28 28 0 0 1 56 0v12" fill="none" stroke="#f8f2e3" stroke-width="22" stroke-linecap="round"/>
+                <path d="M31 119V43a28 28 0 0 1 56 0v12" fill="none" stroke="url(#candy-gloss)" stroke-width="22" stroke-linecap="round" stroke-dasharray="14 14"/>
+                <path d="M31 119V43a28 28 0 0 1 56 0v12" fill="none" stroke="#fff8e8" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+                <path d="m81 20 3-7 3 7 7 3-7 3-3 7-3-7-7-3z" fill="#edc85f" stroke="#fff0b0" stroke-width="1"/>
+                <path d="M14 30q8-11 17-8-2 10-14 15m3-17q9 2 12 11" fill="none" stroke="#4b8a55" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="17" cy="30" r="2.2" fill="#cf434b"/><circle cx="27" cy="22" r="2.2" fill="#cf434b"/>
+            </svg>
+            <svg class="christmas-decoration christmas-decoration-snowflake christmas-decoration-snowflake-a" viewBox="0 0 48 48">
+                <g fill="none" stroke="#f7f0dd" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M24 4v40M6.7 14l34.6 20M41.3 14 6.7 34"/>
+                    <path d="m19 9 5 5 5-5m-10 30 5-5 5 5M8 20l7-1 1-7m23 24-7 1-1 7M40 20l-7-1-1-7M8 28l7 1 1 7m23-8-7 1-1 7"/>
+                </g>
+                <circle cx="24" cy="24" r="3" fill="#e7c46a"/>
+            </svg>
+            <svg class="christmas-decoration christmas-decoration-snowflake christmas-decoration-snowflake-b" viewBox="0 0 48 48">
+                <g fill="none" stroke="#fff8e9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M24 5v38M7.5 14.5l33 19M40.5 14.5l-33 19"/>
+                    <path d="m19 10 5 5 5-5m-10 28 5-5 5 5M9 20l6-1 1-6m23 21-6 1-1 6M39 20l-6-1-1-6M9 28l6 1 1 6m23-7-6 1-1 6"/>
+                </g>
+            </svg>
+            <svg class="christmas-decoration christmas-decoration-star christmas-decoration-star-a" viewBox="0 0 64 64">
+                <path d="m32 4 7.5 18.5L60 24l-15 12 4.7 20L32 45 14.3 56 19 36 4 24l20.5-1.5z" fill="#e7c46a" stroke="#fff1b5" stroke-width="2" stroke-linejoin="round"/>
+                <path d="m32 15 4.5 11 11 1-8 6.5 2.5 11.5-10-6.2-10 6.2L24.5 33.5l-8-6.5 11-1z" fill="#f6db87" opacity=".8"/>
+            </svg>
+            <svg class="christmas-decoration christmas-decoration-star christmas-decoration-star-b" viewBox="0 0 40 40">
+                <path d="m20 2 4.5 11.5L37 15l-9.5 7.5 3 13L20 28l-10.5 7.5 3-13L3 15l12.5-1.5z" fill="#fff0b0" stroke="#c99d43" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+            <svg class="christmas-decoration christmas-decoration-bauble" viewBox="0 0 56 76">
+                <path d="M25 5h6v10h-6zM22 15h12v7H22z" fill="#e7c46a" stroke="#fff0b0" stroke-width="1.5"/>
+                <circle cx="28" cy="43" r="21" fill="#a92f3d" stroke="#e7c46a" stroke-width="2"/>
+                <path d="M15 42q2-14 13-16" fill="none" stroke="#f6a098" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+                <path d="M18 57q10 6 20 0" fill="none" stroke="#f6d990" stroke-width="2"/>
+                <circle cx="28" cy="43" r="4" fill="#e7c46a"/>
+            </svg>
+            <svg class="christmas-decoration christmas-decoration-holly" viewBox="0 0 64 64">
+                <path d="M10 51Q24 31 51 12M19 42Q8 38 8 26q13 0 16 11m4-8Q24 18 32 9q10 8 5 20m2-3q9-10 19-4-3 13-17 16m-18 0Q35 33 49 36" fill="#267148" stroke="#e7c46a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="23" cy="47" r="5" fill="#c73a46" stroke="#f4d786" stroke-width="1.5"/>
+                <circle cx="31" cy="42" r="5" fill="#d64a50" stroke="#f4d786" stroke-width="1.5"/>
+                <circle cx="37" cy="50" r="5" fill="#b82e40" stroke="#f4d786" stroke-width="1.5"/>
+            </svg>
+            <svg class="christmas-decoration christmas-decoration-gift" viewBox="0 0 64 64">
+                <path d="M9 27h46v31H9z" fill="#a92f3d" stroke="#f0d17a" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M6 20h52v11H6z" fill="#d4484d" stroke="#f0d17a" stroke-width="2"/>
+                <path d="M29 20h7v38h-7z" fill="#e7c46a"/>
+                <path d="M32 20C13 20 13 7 22 7c7 0 10 8 10 13Zm0 0c19 0 19-13 10-13-7 0-10 8-10 13Z" fill="#267148" stroke="#f0d17a" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+            <svg class="christmas-decoration christmas-decoration-mini-cane" viewBox="0 0 48 64">
+                <path d="M13 57V24a16 16 0 0 1 32 0v7" fill="none" stroke="#fff8e9" stroke-width="11" stroke-linecap="round"/>
+                <path d="M13 57V24a16 16 0 0 1 32 0v7" fill="none" stroke="#c43445" stroke-width="11" stroke-linecap="round" stroke-dasharray="9 10"/>
+                <path d="M13 57V24a16 16 0 0 1 32 0v7" fill="none" stroke="#f0d17a" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>
+            </svg>`;
+        document.body.append(decoraciones);
+    }
+};
+
 document.addEventListener('DOMContentLoaded', async () => {
     console.log('Sistema de Turnos cargado - Versión con Recarga Auto');
+    aplicarTemaNavideno();
+    window.setInterval(aplicarTemaNavideno, 60 * 60 * 1000);
+    InputConfig.configurarPesoUno();
 
     const actualizarSugerenciasResponsable = input => {
         const valor = input.value.trim().toLocaleLowerCase();

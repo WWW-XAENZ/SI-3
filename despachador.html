@@ -11,7 +11,7 @@
     <link rel="icon" type="image/png" href="Logo-Web-SI3.png">
     <link rel="manifest" href="manifest.json">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="styles.css?v=39">
+        <link rel="stylesheet" href="styles.css?v=75">
     <style>
         .admin-grid { 
             grid-template-columns: 320px 1fr; 
@@ -644,6 +644,7 @@
 <body>
     <div class="container">
         <header>
+            <div class="dispatch-christmas-garland" aria-hidden="true"></div>
             <img src="Logo-Web-SI3.png" alt="Logo SI-3" class="logo">
             <div class="admin-header-content">
                 <h1>Panel Despachador</h1>
@@ -667,6 +668,13 @@
                         <p id="despachoSaludoDetalle">Que tu jornada empiece con buena energía.</p>
                     </div>
                     <div class="reception-greeting-info">
+                        <span class="dispatch-season-badge" id="dispatchSeasonBadge" hidden>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 2v20M4.93 4.93l14.14 14.14M2 12h20M4.93 19.07 19.07 4.93"></path>
+                                <path d="m9 5 3 2 3-2M9 19l3-2 3 2M5 9l2 3-2 3m14-6-2 3 2 3"></path>
+                            </svg>
+                            <span>Temporada navideña</span>
+                        </span>
                         <time class="reception-greeting-clock" id="despachoLiveClock" aria-label="Hora actual">--:--:--</time>
                     </div>
                 </section>
@@ -789,7 +797,7 @@
     <script src="supabase-config.js?v=4"></script>
     <script src="materiales_sie.js"></script>
     <script src="materiales_sip.js"></script>
-    <script src="app.js?v=63"></script>
+    <script src="app.js?v=74"></script>
     <script src="sonido.js?v=2"></script>
     <script>
         function esperarClienteSupabase(callback, intentosMax = 100) {
@@ -1187,6 +1195,8 @@
             if (!valor || /^n\/?a$/i.test(valor)) return '-';
             return window.formatearPesoHistorial
                 ? window.formatearPesoHistorial(valor)
+                : /^peso\s+1$/i.test(valor)
+                    ? 'Peso 1'
                 : escaparHtmlDespachador(`${valor} kg`);
         }
 

@@ -12,7 +12,7 @@
     <link rel="icon" type="image/png" href="Logo-Web-SI3.png">
     <link rel="manifest" href="manifest.json">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="styles.css?v=41">
+        <link rel="stylesheet" href="styles.css?v=75">
     <style>
     .admin-grid { 
             grid-template-columns: 300px 1fr 1fr; 
@@ -1314,7 +1314,7 @@
                 <div class="form-group" id="despachoPesoGroup">
                     <label for="despachoPeso">Peso:</label>
                     <div class="peso-unidad-input">
-                        <input type="number" id="despachoPeso" placeholder="Cantidad" min="0" step="any" inputmode="decimal">
+                        <input type="text" id="despachoPeso" placeholder="Cantidad" inputmode="decimal" autocomplete="off">
                         <select id="despachoPesoUnidad" aria-label="Unidad del peso">
                             <option value="kg">kg</option>
                             <option value="gr">gr</option>
@@ -1331,7 +1331,7 @@
                         <div class="form-group">
                             <label for="despachoPesoSIE">Peso SIE:</label>
                             <div class="peso-unidad-input">
-                                <input type="number" id="despachoPesoSIE" min="0" step="any" inputmode="decimal" placeholder="Cantidad">
+                                <input type="text" id="despachoPesoSIE" inputmode="decimal" autocomplete="off" placeholder="Cantidad">
                                 <select id="despachoPesoSIEUnidad" aria-label="Unidad del peso SIE"><option value="kg">kg</option><option value="gr">gr</option></select>
                             </div>
                         </div>
@@ -1345,7 +1345,7 @@
                         <div class="form-group">
                             <label for="despachoPesoSI3">Peso SI3 ZF:</label>
                             <div class="peso-unidad-input">
-                                <input type="number" id="despachoPesoSI3" min="0" step="any" inputmode="decimal" placeholder="Cantidad">
+                                <input type="text" id="despachoPesoSI3" inputmode="decimal" autocomplete="off" placeholder="Cantidad">
                                 <select id="despachoPesoSI3Unidad" aria-label="Unidad del peso SI3 ZF"><option value="kg">kg</option><option value="gr">gr</option></select>
                             </div>
                         </div>
@@ -1425,7 +1425,7 @@
                          <div class="form-group" id="transportistaPesoGroup" style="margin-bottom: 0;">
                              <label for="transportistaPeso">Peso:</label>
                              <div class="peso-unidad-input">
-                                 <input type="number" id="transportistaPeso" placeholder="Cantidad" min="0" step="any" inputmode="decimal">
+                                 <input type="text" id="transportistaPeso" placeholder="Cantidad" inputmode="decimal" autocomplete="off">
                                  <select id="transportistaPesoUnidad" aria-label="Unidad del peso">
                                      <option value="kg">kg</option>
                                      <option value="gr">gr</option>
@@ -1442,7 +1442,7 @@
                                  <div class="form-group">
                                      <label for="transportistaPesoSIE">Peso SIE:</label>
                                      <div class="peso-unidad-input">
-                                         <input type="number" id="transportistaPesoSIE" min="0" step="any" inputmode="decimal" placeholder="Cantidad">
+                                         <input type="text" id="transportistaPesoSIE" inputmode="decimal" autocomplete="off" placeholder="Cantidad">
                                          <select id="transportistaPesoSIEUnidad" aria-label="Unidad del peso SIE"><option value="kg">kg</option><option value="gr">gr</option></select>
                                      </div>
                                  </div>
@@ -1456,7 +1456,7 @@
                                  <div class="form-group">
                                      <label for="transportistaPesoSI3">Peso SI3 ZF:</label>
                                      <div class="peso-unidad-input">
-                                         <input type="number" id="transportistaPesoSI3" min="0" step="any" inputmode="decimal" placeholder="Cantidad">
+                                         <input type="text" id="transportistaPesoSI3" inputmode="decimal" autocomplete="off" placeholder="Cantidad">
                                          <select id="transportistaPesoSI3Unidad" aria-label="Unidad del peso SI3 ZF"><option value="kg">kg</option><option value="gr">gr</option></select>
                                      </div>
                                  </div>
@@ -1600,7 +1600,7 @@
                   <div class="form-group" style="margin-bottom: 0;">
                       <label for="editHistPeso">Peso:</label>
                       <div class="peso-unidad-input">
-                          <input type="number" id="editHistPeso" placeholder="Cantidad" min="0" step="any" inputmode="decimal">
+                          <input type="text" id="editHistPeso" placeholder="Cantidad" inputmode="decimal" autocomplete="off">
                           <select id="editHistPesoUnidad" aria-label="Unidad del peso">
                               <option value="kg">kg</option>
                               <option value="gr">gr</option>
@@ -1615,7 +1615,7 @@
                       <div class="form-group" style="margin-bottom: 0;">
                           <label for="editHistPesoSIE">Peso SIE:</label>
                           <div class="peso-unidad-input">
-                              <input type="number" id="editHistPesoSIE" placeholder="Cantidad" min="0" step="any" inputmode="decimal">
+                              <input type="text" id="editHistPesoSIE" placeholder="Cantidad" inputmode="decimal" autocomplete="off">
                               <select id="editHistPesoSIEUnidad" aria-label="Unidad del peso SIE">
                                   <option value="kg">kg</option>
                                   <option value="gr">gr</option>
@@ -1629,7 +1629,7 @@
                       <div class="form-group" style="margin-bottom: 0;">
                           <label for="editHistPesoSI3">Peso SI3 ZF:</label>
                           <div class="peso-unidad-input">
-                              <input type="number" id="editHistPesoSI3" placeholder="Cantidad" min="0" step="any" inputmode="decimal">
+                              <input type="text" id="editHistPesoSI3" placeholder="Cantidad" inputmode="decimal" autocomplete="off">
                               <select id="editHistPesoSI3Unidad" aria-label="Unidad del peso SI3 ZF">
                                   <option value="kg">kg</option>
                                   <option value="gr">gr</option>
@@ -1727,7 +1727,7 @@
                         <div class="form-group" id="sinTurnoPesoGroup">
                             <label for="sinTurnoPeso">Peso:</label>
                             <div class="sin-turno-peso-input">
-                                <input type="number" id="sinTurnoPeso" placeholder="Cantidad" min="0" step="any" inputmode="decimal">
+                                <input type="text" id="sinTurnoPeso" placeholder="Cantidad" inputmode="decimal" autocomplete="off">
                                 <select id="sinTurnoPesoUnidad" aria-label="Unidad del peso">
                                     <option value="kg">kg</option>
                                     <option value="gr">gr</option>
@@ -1744,7 +1744,7 @@
                                 <div class="form-group">
                                     <label for="sinTurnoPesoSIE">Peso SIE:</label>
                                     <div class="peso-unidad-input">
-                                        <input type="number" id="sinTurnoPesoSIE" min="0" step="any" inputmode="decimal" placeholder="Cantidad">
+                                        <input type="text" id="sinTurnoPesoSIE" inputmode="decimal" autocomplete="off" placeholder="Cantidad">
                                         <select id="sinTurnoPesoSIEUnidad" aria-label="Unidad del peso SIE"><option value="kg">kg</option><option value="gr">gr</option></select>
                                     </div>
                                 </div>
@@ -1758,7 +1758,7 @@
                                 <div class="form-group">
                                     <label for="sinTurnoPesoSI3">Peso SI3 ZF:</label>
                                     <div class="peso-unidad-input">
-                                        <input type="number" id="sinTurnoPesoSI3" min="0" step="any" inputmode="decimal" placeholder="Cantidad">
+                                        <input type="text" id="sinTurnoPesoSI3" inputmode="decimal" autocomplete="off" placeholder="Cantidad">
                                         <select id="sinTurnoPesoSI3Unidad" aria-label="Unidad del peso SI3 ZF"><option value="kg">kg</option><option value="gr">gr</option></select>
                                     </div>
                                 </div>
@@ -1790,7 +1790,7 @@
      <script src="supabase-config.js?v=4"></script>
     <script src="materiales_sie.js"></script>
     <script src="materiales_sip.js"></script>
-    <script src="app.js?v=64"></script>
+    <script src="app.js?v=74"></script>
      <script>
         window.salidaDespachadorAnterior = null;
         window.inspeccionAnterior = null;

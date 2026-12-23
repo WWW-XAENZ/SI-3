@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="styles.css?v=39">
+        <link rel="stylesheet" href="styles.css?v=75">
     <style>
         .user-content {
             padding: 30px 20px;
@@ -473,16 +473,18 @@
         }
 
         .user-content .request-turn {
+            display: flex;
+            flex-direction: column;
             border-color: #bad3e8 !important;
             border-top-color: #63a9df !important;
             background: linear-gradient(155deg, #ffffff 0%, #f7fbff 100%) !important;
             box-shadow: 0 14px 32px rgba(16, 45, 82, 0.1), inset 0 1px #ffffff !important;
-            align-self: start;
+            align-self: stretch;
         }
 
         .user-content .request-turn h2 {
-            justify-content: flex-start !important;
-            text-align: left;
+            justify-content: center !important;
+            text-align: center;
             color: #173f70;
             padding-bottom: 13px;
             border-bottom: 1px solid #d7e6f3 !important;
@@ -496,12 +498,192 @@
             color: #20538f;
         }
 
+        .user-content .request-turn-summary {
+            width: 100%;
+            max-width: 520px;
+            min-height: 250px;
+            flex: 1 0 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+            margin: 18px auto 0;
+            padding: 18px;
+            border: 1px solid #d6e7f5;
+            border-radius: 12px;
+            background:
+                radial-gradient(circle at 100% 0, rgba(91, 157, 215, 0.12), transparent 42%),
+                linear-gradient(145deg, #f3f8fd 0%, #ffffff 100%);
+            box-shadow: inset 0 1px rgba(255, 255, 255, 0.9);
+        }
+
+        .user-content .request-turn-summary-heading {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 14px;
+        }
+
+        .user-content .request-turn-summary-icon {
+            flex: 0 0 38px;
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            align-self: center;
+            margin: 0;
+            line-height: 0;
+            border: 1px solid #d0e3f4;
+            border-radius: 11px;
+            background: #ffffff;
+            color: #2866a5;
+        }
+
+        .user-content .request-turn-summary-icon svg {
+            display: block;
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .user-content .request-turn-summary-heading > div > strong,
+        .user-content .request-turn-summary-heading > div > span {
+            display: block;
+        }
+
+        .user-content .request-turn-summary-heading > div > strong {
+            color: #193e60;
+            font-size: 0.84rem;
+            line-height: 1.35;
+        }
+
+        .user-content .request-turn-summary-heading > div > span {
+            margin-top: 3px;
+            color: #637d96;
+            font-size: 0.73rem;
+            line-height: 1.45;
+        }
+
+        .user-content .request-turn-summary-details {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 9px;
+        }
+
+        .user-content .request-turn-flow {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 9px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .user-content .request-turn-flow li {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            min-width: 0;
+            padding: 10px;
+            border: 1px solid #e0ebf4;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.72);
+            color: #607991;
+            font-size: 0.7rem;
+            line-height: 1.4;
+        }
+
+        .user-content .request-turn-flow li span {
+            flex: 0 0 23px;
+            width: 23px;
+            height: 23px;
+            display: grid;
+            place-items: center;
+            border-radius: 7px;
+            background: #e8f2fc;
+            color: #2866a5;
+            font-size: 0.64rem;
+            font-weight: 800;
+        }
+
+        .user-content .request-turn-summary-detail {
+            min-width: 0;
+            padding: 10px 11px;
+            border: 1px solid #e0ebf4;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.84);
+        }
+
+        .user-content .request-turn-summary-detail small,
+        .user-content .request-turn-summary-detail strong {
+            display: block;
+        }
+
+        .user-content .request-turn-summary-detail small {
+            margin-bottom: 3px;
+            color: #71869a;
+            font-size: 0.66rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        .user-content .request-turn-summary-detail strong {
+            color: #28547a;
+            font-size: 0.76rem;
+            line-height: 1.35;
+        }
+
+        .user-content .request-turn-summary-notice {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 0;
+            padding: 9px 11px;
+            border-radius: 8px;
+            background: #fff8e9;
+            color: #805b16;
+            font-size: 0.71rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .user-content .request-turn-summary-notice svg {
+            flex: 0 0 16px;
+            width: 16px;
+            height: 16px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
         .user-content .turn-form label {
             margin-bottom: 7px;
             color: #294c6a;
             font-size: 0.78rem;
             font-weight: 700;
             line-height: 1.35;
+        }
+
+        .user-content .turn-form {
+            width: 100%;
+            max-width: 520px;
+            margin: 0 auto;
+            row-gap: 12px;
+        }
+
+        .user-content .turn-form .form-group {
+            margin-bottom: 0;
+        }
+
+        .user-content .turn-form input:not([type="hidden"]) {
+            text-align: left;
         }
 
         .user-content .turn-form input:not([type="hidden"]),
@@ -572,6 +754,7 @@
             border: 1px solid #d3e4f3;
             border-radius: 10px;
             background: linear-gradient(145deg, #f7fbff 0%, #eef6fd 100%);
+            grid-column: 1 / -1;
         }
 
         .user-content .turn-form .form-group:has(#fechaCitaDate) > label {
@@ -580,15 +763,22 @@
         }
 
         .user-content .time-slots-grid {
-            gap: 7px;
+            grid-template-columns: repeat(6, minmax(70px, 1fr));
+            gap: 6px;
+            max-height: 270px;
             margin-top: 10px;
+            padding: 2px 5px 4px 2px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
         }
 
         .user-content .time-slot-btn {
-            min-height: 44px;
+            min-height: 38px;
+            padding: 6px 4px;
             border-radius: 8px;
             background: #ffffff;
             color: #245b8e;
+            font-size: 0.74rem;
             font-weight: 700;
         }
 
@@ -610,9 +800,130 @@
             font-size: 0.73rem;
         }
 
+        .user-content #fechaCitaDate.fecha-no-disponible {
+            border-color: #dc2626 !important;
+            background: #fff7f7 !important;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.10) !important;
+        }
+
+        .user-content .fecha-no-disponible-card {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 82px;
+            padding: 14px 16px;
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #fff7f7 0%, #fff 100%);
+            color: #7f1d1d;
+        }
+
+        .user-content .fecha-no-disponible-card.domingo {
+            border-color: #fed7aa;
+            background: linear-gradient(135deg, #fff7ed 0%, #fff 100%);
+            color: #9a3412;
+        }
+
+        .user-content .fecha-no-disponible-card.sabado {
+            border-color: #c7d7e8;
+            background: linear-gradient(135deg, #f4f8fc 0%, #fff 100%);
+            color: #355977;
+        }
+
+        .user-content .fecha-no-disponible-card.festivo {
+            border-color: #fcd34d;
+            background: linear-gradient(135deg, #fffbeb 0%, #fff 100%);
+            color: #78350f;
+        }
+
+        .user-content .fecha-no-disponible-icon {
+            flex: 0 0 38px;
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            align-self: center;
+            margin: 0;
+            line-height: 0;
+            border-radius: 50%;
+            background: #355977;
+            color: #fff;
+            box-shadow: 0 5px 12px rgba(53, 89, 119, 0.22);
+            border: 2px solid rgba(255, 255, 255, 0.72);
+        }
+
+        .user-content .fecha-no-disponible-card.domingo .fecha-no-disponible-icon {
+            background: #ea580c;
+            box-shadow: 0 5px 12px rgba(234, 88, 12, 0.22);
+        }
+
+        .user-content .fecha-no-disponible-card.festivo .fecha-no-disponible-icon {
+            background: #d97706;
+            box-shadow: 0 5px 12px rgba(217, 119, 6, 0.22);
+        }
+
+        .user-content .fecha-no-disponible-icon svg {
+            display: block;
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .user-content .fecha-no-disponible-card.festivo .fecha-no-disponible-icon svg {
+            fill: currentColor;
+            stroke: none;
+        }
+
+        .user-content .fecha-no-disponible-card div {
+            min-width: 0;
+        }
+
+        .user-content .fecha-no-disponible-card > div > strong,
+        .user-content .fecha-no-disponible-card > div > span {
+            display: block;
+        }
+
+        .user-content .fecha-no-disponible-card strong {
+            font-size: 0.86rem;
+            line-height: 1.25;
+        }
+
+        .user-content .fecha-no-disponible-card div span {
+            margin-top: 3px;
+            font-size: 0.72rem;
+            color: #64748b;
+        }
+
         @media (max-width: 480px) {
             .user-content .turn-form .form-group:has(#fechaCitaDate) {
                 padding: 10px;
+            }
+
+            .user-content .time-slots-grid {
+                grid-template-columns: repeat(3, minmax(72px, 1fr));
+                max-height: 250px;
+            }
+        }
+
+        @media (max-width: 820px) {
+            .user-content .turn-form {
+                max-width: 620px;
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .user-content .turn-form .form-group,
+            .user-content .turn-form > button,
+            .user-content .turn-form .materiales-sap-group {
+                grid-column: 1;
+            }
+
+            .user-content .request-turn h2 {
+                margin-bottom: 16px !important;
             }
         }
 
@@ -697,18 +1008,55 @@
             font-variant-numeric: tabular-nums;
         }
 
-        .user-content .request-turn { grid-row: 1 / span 4; }
         .user-content .queue-status { align-self: start; }
+
+        @media (min-width: 821px) {
+            .user-content .user-grid {
+                grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
+                align-items: stretch;
+            }
+
+            .user-content .request-turn {
+                grid-column: 1;
+                grid-row: 1;
+            }
+
+            .user-content .user-right-column {
+                grid-column: 2;
+                grid-row: 1;
+                display: grid;
+                gap: 25px;
+                align-content: space-between;
+                align-self: stretch;
+                min-width: 0;
+            }
+        }
 
         @media (max-width: 820px) {
             .user-content .request-turn { grid-row: auto; }
             .user-content .queue-status { align-self: stretch; }
+            .user-content .request-turn,
+            .user-content .my-turn,
+            .user-content .waiting-mode,
+            .user-content .queue-status,
+            .user-content .available-turns,
+            .user-content .instructions {
+                grid-column: auto;
+                grid-row: auto;
+            }
+
+            .user-content .user-right-column {
+                grid-column: 1;
+                grid-row: auto;
+                display: grid;
+                gap: 15px;
+            }
         }
 
         .user-content .instructions-content ol {
             display: grid;
-            gap: 12px;
-            margin: 0 0 18px;
+            gap: 8px;
+            margin: 0 0 14px;
             padding: 0;
             list-style: none;
             counter-reset: arrival-step;
@@ -717,10 +1065,15 @@
         .user-content .instructions-content li {
             position: relative;
             display: grid;
-            grid-template-columns: 30px minmax(0, 1fr);
+            grid-template-columns: 34px minmax(0, 1fr);
             align-items: start;
             gap: 2px 10px;
             margin: 0;
+            min-height: 58px;
+            padding: 9px 10px 9px 8px;
+            border: 1px solid #e2edf6;
+            border-radius: 9px;
+            background: linear-gradient(145deg, #ffffff 0%, #f7fbff 100%);
             color: #526b83;
             font-size: 0.78rem;
             line-height: 1.45;
@@ -730,37 +1083,80 @@
             grid-row: 1 / span 2;
             display: grid;
             place-items: center;
-            width: 30px;
-            height: 30px;
+            width: 34px;
+            height: 34px;
+            align-self: center;
             border-radius: 8px;
-            background: #eaf4ff;
+            border: 1px solid #d2e6f8;
+            background: linear-gradient(145deg, #edf6ff 0%, #ffffff 100%);
             color: #20538f;
             content: counter(arrival-step, decimal-leading-zero);
             counter-increment: arrival-step;
             font-size: 0.66rem;
             font-weight: 800;
+            box-shadow: 0 3px 8px rgba(32, 83, 143, 0.08);
         }
 
         .user-content .instructions-content li strong {
             color: #193452;
             font-size: 0.8rem;
             font-weight: 800;
+            line-height: 1.25;
         }
 
         .user-content .instructions-content li span {
             color: #6b8095;
             font-size: 0.74rem;
+            line-height: 1.4;
         }
 
         .user-content .instructions-content .important-note {
-            border-radius: 8px;
+            margin-top: 12px;
+            padding: 12px 13px;
+            border: 1px solid #f1d79a;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #fffaf0 0%, #fff 100%);
+            color: #6f5a32;
+            font-size: 0.76rem;
             line-height: 1.55;
+        }
+
+        .user-content .instructions h2 {
+            justify-content: center;
+            text-align: center;
+            color: #173f70;
+        }
+
+        .user-content .instructions {
+            align-self: start;
+        }
+
+        .user-content .user-right-column {
+            display: grid;
+            gap: 25px;
+            align-content: space-between;
+            min-width: 0;
+        }
+
+        .user-content .user-right-column > .user-section {
+            grid-column: auto !important;
+            grid-row: auto !important;
+            width: 100%;
         }
 
         @media (max-width: 480px) {
             .user-content .turn-item-user {
                 padding: 10px;
                 gap: 10px;
+            }
+
+            .user-content .request-turn-flow {
+                grid-template-columns: 1fr;
+            }
+
+            .user-content .request-turn-summary {
+                min-height: 0;
+                flex: 0 0 auto;
             }
 
             .user-content .turn-item-user .turn-item-number {
@@ -868,32 +1264,6 @@
                                  aria-required="true"
                              >
                          </div>
-<div class="form-group">
-                              <label for="consecutivoIngreso">Consecutivo de Ingreso (FMM, opcional):</label>
-                              <input 
-                                  type="text" 
-                                  id="consecutivoIngreso" 
-                                  placeholder="Consecutivo de ingreso"
-                                  autocomplete="off"
-                              >
-                              <small class="optional-field-note">Si no dispone del FMM, puede dejar este campo vacío.</small>
-                          </div>
-                          <div class="form-group">
-                              <label for="numFacturas">Numero de Facturas:</label>
-                              <input 
-                                  type="number" 
-                                  id="numFacturas" 
-                                  placeholder="Cantidad de facturas"
-                                  min="0"
-                                  autocomplete="off"
-                              >
-                          </div>
-                        <div class="form-group materiales-sap-group">
-                            <label>Materiales a entregar (opcional):</label>
-                            <div id="materialesSapLista" class="materiales-sap-list" aria-live="polite"></div>
-                            <small class="optional-field-note">Si no dispone de los códigos SAP, puede dejar este campo vacío.</small>
-                            <button type="button" id="btnAgregarMaterialSap" class="material-sap-add">+ Agregar material</button>
-                        </div>
                         <div class="form-group">
                             <label for="servicio">Tipo de Servicio: <span aria-hidden="true">*</span></label>
                             <select id="servicio" required aria-required="true">
@@ -914,20 +1284,30 @@
                             </select>
                         </div>
                         <div class="form-group">
-                            <label>Fecha y Hora de la Cita: <span aria-hidden="true">*</span></label>
-                            <div class="datetime-separate">
-                                <input
-                                    type="date"
-                                    id="fechaCitaDate"
-                                    required
-                                    aria-required="true"
-                                >
-                            </div>
-                            <div id="selectorHora" class="time-slots-grid" role="group" aria-label="Seleccione una hora">
-                                <!-- Los slots de hora se generan dinámicamente vía JS -->
-                            </div>
-                            <input type="hidden" id="fechaCitaSlot" value="">
-                            <small class="form-hint" id="horaHint">Seleccione una fecha para ver horarios disponibles (08:00 AM – 05:00 PM, intervalos de 15 min)</small>
+                            <label for="consecutivoIngreso">Consecutivo de Ingreso (FMM, opcional):</label>
+                            <input
+                                type="text"
+                                id="consecutivoIngreso"
+                                placeholder="Consecutivo de ingreso"
+                                autocomplete="off"
+                            >
+                            <small class="optional-field-note">Si no dispone del FMM, puede dejar este campo vacío.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="numFacturas">Número de Facturas:</label>
+                            <input
+                                type="number"
+                                id="numFacturas"
+                                placeholder="Cantidad de facturas"
+                                min="0"
+                                autocomplete="off"
+                            >
+                        </div>
+                        <div class="form-group materiales-sap-group">
+                            <label>Materiales a entregar (opcional):</label>
+                            <div id="materialesSapLista" class="materiales-sap-list" aria-live="polite"></div>
+                            <small class="optional-field-note">Si no dispone de los códigos SAP, puede dejar este campo vacío.</small>
+                            <button type="button" id="btnAgregarMaterialSap" class="material-sap-add">+ Agregar material</button>
                         </div>
                         <div class="form-group" id="motivoGroup" style="display: none;">
                             <label for="motivoVisita">Motivo de la Visita: <span aria-hidden="true">*</span></label>
@@ -938,6 +1318,23 @@
                                 aria-required="true"
                             ></textarea>
                         </div>
+                        <div class="form-group">
+                            <label>Fecha y Hora de la Cita: <span aria-hidden="true">*</span></label>
+                            <div class="datetime-separate">
+                                <input
+                                    type="date"
+                                    id="fechaCitaDate"
+                                    required
+                                    aria-required="true"
+                                    aria-describedby="horaHint"
+                                >
+                            </div>
+                            <div id="selectorHora" class="time-slots-grid" role="group" aria-label="Seleccione una hora">
+                                <!-- Los slots de hora se generan dinámicamente vía JS -->
+                            </div>
+                            <input type="hidden" id="fechaCitaSlot" value="">
+                            <small class="form-hint" id="horaHint">Seleccione una fecha para ver horarios disponibles (08:00 AM – 05:00 PM, intervalos de 15 min)</small>
+                        </div>
                         <button type="submit" id="btnSolicitar" class="btn btn-primary btn-large">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M12 5v14M5 12h14"></path>
@@ -945,8 +1342,39 @@
                             Solicitar Turno
                         </button>
                     </form>
+                    <div class="request-turn-summary" aria-label="Información del horario de atención">
+                        <div class="request-turn-summary-heading">
+                            <span class="request-turn-summary-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M7 3v4M17 3v4M3 10h18"></path><path d="m9 15 2 2 4-4"></path></svg>
+                            </span>
+                            <div>
+                                <strong>Planifica tu visita</strong>
+                                <span>Revisa estos datos antes de elegir tu cita.</span>
+                            </div>
+                        </div>
+                        <div class="request-turn-summary-details">
+                            <div class="request-turn-summary-detail">
+                                <small>Días de atención</small>
+                                <strong>Lunes a viernes</strong>
+                            </div>
+                            <div class="request-turn-summary-detail">
+                                <small>Horario</small>
+                                <strong>8:00 a. m. – 5:00 p. m.</strong>
+                            </div>
+                        </div>
+                        <ol class="request-turn-flow" aria-label="Pasos para solicitar el turno">
+                            <li><span>1</span>Completa los datos de tu visita.</li>
+                            <li><span>2</span>Elige una fecha y hora disponible.</li>
+                            <li><span>3</span>Guarda el número de turno asignado.</li>
+                        </ol>
+                        <div class="request-turn-summary-notice">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4M12 16h.01"></path></svg>
+                            No hay atención los sábados, domingos ni festivos.
+                        </div>
+                    </div>
                 </section>
 
+                <aside class="user-right-column" aria-label="Información y estado del turno">
                 <!-- Mi Turno Actual -->
                 <section class="user-section my-turn" aria-labelledby="my-turn-title">
                     <h2 id="my-turn-title">Mi Turno</h2>
@@ -1057,6 +1485,7 @@
                         </div>
                     </div>
                 </section>
+                </aside>
             </div>
         </main>
 
@@ -1108,7 +1537,7 @@
     <script src="supabase-config.js?v=4"></script>
     <script src="materiales_sie.js"></script>
     <script src="materiales_sip.js"></script>
-    <script src="app.js?v=63"></script>
+    <script src="app.js?v=74"></script>
     <script src="sonido.js"></script>
 </body>
 </html>
